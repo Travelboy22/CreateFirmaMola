@@ -169,7 +169,7 @@ public final class Freshness {
             ResourceLocation type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
             if (FirmaMolaConfig.recipeTypeDisabled(type))
                 return output;
-            if (recipeId == null && FirmaMolaConfig.hasDisabledRecipes())
+            if (recipeId == null)
                 recipeId = RecipeIds.of(recipe);
         }
         if (FirmaMolaConfig.recipeDisabled(recipeId))

@@ -249,4 +249,22 @@ public class FirmaMolaGameTests {
         h.assertTrue(d != expected(grain, "tfc:food/rye_flour"), "cancelled transfer still aged the flour (date " + d + ")");
         h.succeed();
     }
+
+    /** KubeJS (when installed in the test run): the example script cancels one recipe, and only that one. */
+    @GameTest(template = "empty24")
+    public static void kubejsScriptCancels(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("kubejs")) {
+            h.succeed();
+            return;
+        }
+        ItemStack oat = old("tfc:food/oat_grain", 1, 300_000);
+        List<ItemStack> outs = RecipeApplier.applyRecipeOn(h.getLevel(), oat.copy(), recipe(h, "createfirmamola_test:splashing_oat_kjs"), true);
+        long d = date(outs.get(0));
+        h.assertTrue(d != expected(oat, "tfc:food/oat_flour"), "the KubeJS script did not cancel (date " + d + ")");
+        // The rye recipe is not named in the script, so it still keeps the age
+        ItemStack rye = old("tfc:food/rye_grain", 1, 300_000);
+        outs = RecipeApplier.applyRecipeOn(h.getLevel(), rye.copy(), recipe(h, "createfirmamola_test:splashing_rye"), true);
+        checkAged(h, outs.get(0), "tfc:food/rye_flour", expected(rye, "tfc:food/rye_flour"), "fan washing next to the KubeJS script");
+        h.succeed();
+    }
 }

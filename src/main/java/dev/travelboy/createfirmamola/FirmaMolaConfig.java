@@ -72,10 +72,6 @@ public final class FirmaMolaConfig {
         return id != null && disabledRecipes.contains(id);
     }
 
-    public static boolean hasDisabledRecipes() {
-        return !disabledRecipes.isEmpty();
-    }
-
     static void onConfigChanged(ModConfigEvent.Loading event) {
         refresh(event);
     }
