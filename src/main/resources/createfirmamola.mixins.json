@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.travelboy.createfirmamola.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BasinRecipeMixin",
+    "BeltDeployerCallbacksMixin",
+    "CrushingWheelControllerBlockEntityMixin",
+    "FillingBySpoutMixin",
+    "GroupedItemsAccessor",
+    "ManualApplicationRecipeMixin",
+    "MillstoneBlockEntityMixin",
+    "ProcessingRecipeMixin",
+    "RecipeApplierMixin",
+    "RecipeGridHandlerMixin",
+    "SawBlockEntityMixin",
+    "SequencedAssemblyRecipeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
