@@ -1,0 +1,1 @@
+{"type":"create:sequenced_assembly","ingredient":{"item":"tfc:food/wheat_flour"},"loops":2,"results":[{"id":"tfc:food/wheat_bread"}],"sequence":[{"type":"create:pressing","ingredients":[{"item":"create:incomplete_precision_mechanism"}],"results":[{"id":"create:incomplete_precision_mechanism"}]}],"transitional_item":{"id":"create:incomplete_precision_mechanism"}}

@@ -9,6 +9,14 @@ base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    // Dev-only GameTests (runGameTestServer); never part of the mod jar.
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 repositories {
     // Create, Ponder and Flywheel
     exclusiveContent {
@@ -45,16 +53,24 @@ dependencies {
 
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo sourceSets.gametest
 
     runs {
         client { client() }
         server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = project.file('run-gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'createfirmamola'
+        }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }
 
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }

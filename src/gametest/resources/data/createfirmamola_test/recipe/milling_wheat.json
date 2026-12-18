@@ -1,0 +1,1 @@
+{"type":"create:milling","ingredients":[{"type":"tfc:and","children":[{"item":"tfc:food/wheat_grain"},{"type":"tfc:not_rotten"}]}],"processing_time":20,"results":[{"id":"tfc:food/wheat_flour","count":1}]}

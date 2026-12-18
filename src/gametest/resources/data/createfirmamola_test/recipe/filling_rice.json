@@ -1,0 +1,1 @@
+{"type":"create:filling","ingredients":[{"item":"tfc:food/rice_grain"},{"type":"neoforge:single","amount":100,"fluid":"minecraft:water"}],"results":[{"id":"tfc:food/rice_flour"}]}
