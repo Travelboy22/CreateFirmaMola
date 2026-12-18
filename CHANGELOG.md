@@ -51,4 +51,4 @@ NativeEvents.onEvent('dev.travelboy.createfirmamola.api.FoodAgeTransferEvent', e
 
 - Needs Create 6.0.10 or a newer 6.0.x, and TerraFirmaCraft 4.2 or newer. Needed on server and client.
 - Flour milled from grain of different ages gets different dates, so it can fill separate output slots, as with TFC's hand quern. Grain of the same age stacks as normal.
-- Tested with automated GameTests: a powered millstone, crushing wheels, saw, fan washing, spout, basin mixing with two inputs of different age, a two-step sequenced assembly, a cancelled event and a KubeJS script that cancels one recipe.
+- Tested with automated GameTests: a powered millstone, crushing wheels, saw, fan washing, spout, basin mixing and mechanical crafting with two inputs of different age, a two-step sequenced assembly, a cancelled event and a KubeJS script that cancels one recipe.

@@ -267,4 +267,19 @@ public class FirmaMolaGameTests {
         checkAged(h, outs.get(0), "tfc:food/rye_flour", expected(rye, "tfc:food/rye_flour"), "fan washing next to the KubeJS script");
         h.succeed();
     }
+
+    /** Mechanical crafters: the oldest food in the grid wins. */
+    @GameTest(template = "empty24")
+    public static void mechanicalCrafterUsesOldest(GameTestHelper h) {
+        ItemStack oat = old("tfc:food/oat_grain", 1, 100_000);
+        ItemStack maize = old("tfc:food/maize_grain", 1, 450_000);
+        var items = new com.simibubi.create.content.kinetics.crafter.RecipeGridHandler.GroupedItems(oat.copy());
+        ((dev.travelboy.createfirmamola.mixin.GroupedItemsAccessor) items).createfirmamola$grid()
+            .put(org.apache.commons.lang3.tuple.Pair.of(1, 0), maize.copy());
+        ItemStack out = com.simibubi.create.content.kinetics.crafter.RecipeGridHandler.tryToApplyRecipe(h.getLevel(), items);
+        h.assertTrue(out != null, "the crafters found no recipe");
+        long want = date(FoodCapability.updateFoodFromAllPrevious(List.of(oat, maize), new ItemStack(item("tfc:food/maize_flour"))));
+        checkAged(h, out, "tfc:food/maize_flour", want, "mechanical crafter");
+        h.succeed();
+    }
 }

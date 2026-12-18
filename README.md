@@ -106,7 +106,7 @@ Small mixins on Create's processing code. Each machine hook notes the inputs it 
 ./gradlew build
 ```
 
-The jar is in `build/libs`. `./gradlew runGameTestServer` runs the automated tests: a powered millstone, crushing wheels, saw, fan washing, spout, basin mixing (oldest input wins), a sequenced assembly, a cancelled event and, when KubeJS is in `run-gametest/mods`, the example KubeJS script.
+The jar is in `build/libs`. `./gradlew runGameTestServer` runs the automated tests: a powered millstone, crushing wheels, saw, fan washing, spout, basin mixing (oldest input wins), mechanical crafters (oldest input wins), a sequenced assembly, a cancelled event and, when KubeJS is in `run-gametest/mods`, the example KubeJS script.
 
 ## Branches
 
