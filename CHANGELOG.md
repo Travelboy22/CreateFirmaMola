@@ -51,7 +51,7 @@ NativeEvents.onEvent('dev.travelboy.createfirmamola.api.ProcessingTimeEvent', ev
 
 ## Tested
 
-- Automated tests (11, all passing, with and without KubeJS): every rule kind (item, tag, recipe id, recipe type, machine catch-all, fan kinds, multipliers), skipped bad rules, the event, trait adding and removing, and a real powered millstone running at the time a rule gave it.
+- Automated tests (11, all passing, with and without KubeJS): every rule kind (item, tag, recipe id, recipe type, machine catch-all, fan kinds, multipliers), skipped bad rules, the event, trait adding and removing, and every machine with a time running at the time its rule gave it: a real powered millstone and a real mixer at 64 RPM (both still working when Create's own time was up), and the crushing wheels, saw, fan on a belt and fan on a dropped item setting exactly the rule's ticks. Run once without the rules, the saw and mixer checks fail, so the tests do catch a missing rule.
 - The example KubeJS script loads both events with 0 errors.
 - The ten food age tests from 1.0.0 still pass. The in-game checks (millstone, crushing wheels, fan washing and mixer keeping the input's age) were done with 1.0.0.
 
