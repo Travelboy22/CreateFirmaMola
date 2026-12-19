@@ -192,10 +192,10 @@ public final class Freshness {
                 return FoodCapability.setRotten(result);
             List<ItemStack> dated = from.stream().filter(s -> s.get(TFCComponents.FOOD) != null).toList();
             if (dated.size() == 1)
-                return FoodCapability.updateFoodFromPrevious(dated.get(0), result);
-            if (dated.size() > 1)
-                return FoodCapability.updateFoodFromAllPrevious(dated, result);
-            return result;
+                result = FoodCapability.updateFoodFromPrevious(dated.get(0), result);
+            else if (dated.size() > 1)
+                result = FoodCapability.updateFoodFromAllPrevious(dated, result);
+            return ProcessingRules.traits(machine, recipe, recipeId, result);
         }
         result.set(CreateFirmaMola.CARRIED_FOOD.get(), CarriedFood.of(oldestFirst(from)));
         return result;

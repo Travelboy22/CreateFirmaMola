@@ -18,6 +18,8 @@ public final class FirmaMolaConfig {
     private static final Map<Machine, ModConfigSpec.BooleanValue> MACHINES = new EnumMap<>(Machine.class);
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_RECIPE_TYPES;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_RECIPES;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> TIME_RULES;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> TRAIT_RULES;
 
     private static volatile Set<ResourceLocation> disabledTypes = Set.of();
     private static volatile Set<ResourceLocation> disabledRecipes = Set.of();
@@ -45,6 +47,33 @@ public final class FirmaMolaConfig {
             .defineListAllowEmpty("disabled_recipe_types", List.of(), () -> "create:milling", FirmaMolaConfig::isId);
         DISABLED_RECIPES = b.comment("Recipe ids whose outputs always start fresh, for example \"terraforma:milling/wheat_food_flour\"")
             .defineListAllowEmpty("disabled_recipes", List.of(), () -> "minecraft:example", FirmaMolaConfig::isId);
+        b.pop();
+
+        b.comment("How long machines take. Works for the millstone, crushing wheels, saw, mixer (machine \"basin\")",
+            "and encased fan. The press, deployer, spout and mechanical crafter run on a fixed cycle set by",
+            "their rotation speed, so they have no time to change here.",
+            "Each rule is \"<machine> <what> <time>\". Rules are checked top to bottom and the first one that fits",
+            "is used, so put the most specific rules first.",
+            "  machine: millstone, crushing_wheels, saw, basin, fan, or * for any. The fan can be narrowed to one",
+            "           kind: fan:splashing, fan:haunting, fan:smoking, fan:blasting.",
+            "  what:    an item id (tfc:food/wheat_grain), an item tag (#c:foods/grain), recipe:<recipe id>,",
+            "           type:<recipe type> (type:create:milling), or * for anything. Items are the inputs; the",
+            "           mixer fits when any item in the basin fits. The fan has no recipe yet, so only items fit.",
+            "  time:    ticks (200 = 10 seconds), or a multiplier of Create's own time (x2 = twice as long, x0.5 = half).",
+            "Examples: \"millstone #c:foods/grain x2\", \"fan:splashing tfc:food/rye_grain 300\", \"* * x1.5\"",
+            "Mods and KubeJS can change any single time with dev.travelboy.createfirmamola.api.ProcessingTimeEvent.")
+            .push("processing_time");
+        TIME_RULES = b.defineListAllowEmpty("rules", List.of(), () -> "millstone * x1", o -> o instanceof String);
+        b.pop();
+
+        b.comment("Extra TerraFirmaCraft food traits for food that machines make from food, after it gets the",
+            "input's age. Each rule is \"<machine> <what> <trait>\"; every rule that fits is used.",
+            "  machine: any machine key from the [machines] list, or * for any (no fan:<kind> here; use type: below).",
+            "  what:    the output item id, #item tag, recipe:<recipe id>, type:<recipe type>, or *.",
+            "  trait:   a food trait id to add (tfc:wood_grilled), or with a minus in front to remove it (-tfc:salted).",
+            "Examples: \"fan type:create:smoking tfc:wood_grilled\", \"basin * -tfc:brined\"")
+            .push("traits");
+        TRAIT_RULES = b.defineListAllowEmpty("rules", List.of(), () -> "millstone * tfc:salted", o -> o instanceof String);
         b.pop();
 
         SPEC = b.build();
@@ -85,6 +114,8 @@ public final class FirmaMolaConfig {
             return;
         disabledTypes = parse(DISABLED_RECIPE_TYPES.get());
         disabledRecipes = parse(DISABLED_RECIPES.get());
+        ProcessingRules.setTimeRules(TIME_RULES.get());
+        ProcessingRules.setTraitRules(TRAIT_RULES.get());
     }
 
     private static Set<ResourceLocation> parse(List<? extends String> list) {

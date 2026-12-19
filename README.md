@@ -55,6 +55,45 @@ Everything can be turned off, from the whole mod down to a single item.
 | `machines.other` | `true` | Other machines that run Create recipes through Create's shared code |
 | `recipes.disabled_recipe_types` | `[]` | Recipe types whose outputs always start fresh, for example `["create:haunting"]` |
 | `recipes.disabled_recipes` | `[]` | Recipe ids whose outputs always start fresh, for example `["terraforma:milling/tfc_food_wheat_flour"]` |
+| `processing_time.rules` | `[]` | How long machines take, per machine, item, tag, recipe or recipe type (see below) |
+| `traits.rules` | `[]` | TFC food traits that machines add to or remove from the food they make (see below) |
+
+### Processing time
+
+`processing_time.rules` changes how long the millstone, crushing wheels, saw, mixer (machine `basin`) and encased fan take. The press, deployer, spout and mechanical crafter run on a fixed cycle set by their rotation speed, so they have no time to change.
+
+Each rule is `"<machine> <what> <time>"`. Rules are checked top to bottom and the first one that fits is used, so put the most specific first.
+
+| Part | Allowed values |
+|---|---|
+| machine | `millstone`, `crushing_wheels`, `saw`, `basin`, `fan`, or `*` for any. The fan can be narrowed to one kind: `fan:splashing`, `fan:haunting`, `fan:smoking`, `fan:blasting` |
+| what | an item id (`tfc:food/wheat_grain`), an item tag (`#c:foods/grain`), `recipe:<recipe id>`, `type:<recipe type>` (`type:create:milling`), or `*`. Items are the inputs; the mixer fits when any item in the basin fits. The fan has no recipe yet when its time is set, so only items fit there |
+| time | ticks (`200` = 10 seconds), or a multiplier of Create's own time (`x2` = twice as long, `x0.5` = half) |
+
+```toml
+[processing_time]
+rules = [
+  "millstone tfc:food/maize_grain x3",
+  "millstone #c:foods/grain x2",
+  "fan:splashing * 300",
+  "* recipe:terraforma:milling/tfc_food_wheat_flour 400",
+  "* * x1.5"
+]
+```
+
+A rule that can't be read is skipped with a warning in the log.
+
+### Traits
+
+`traits.rules` gives food that machines make from food extra TFC food traits, or takes traits away, after it gets the input's age. Each rule is `"<machine> <what> <trait>"`, and every rule that fits is used. `what` matches the output item (id, `#tag`, `recipe:`, `type:` or `*`). The trait is a food trait id to add, or with a minus in front to remove it.
+
+```toml
+[traits]
+rules = [
+  "fan type:create:smoking tfc:wood_grilled",
+  "basin * -tfc:brined"
+]
+```
 
 ### Item tags
 
@@ -66,7 +105,17 @@ Everything can be turned off, from the whole mod down to a single item.
 
 All three are empty by default. Add to them with a datapack or KubeJS (`ServerEvents.tags('item', e => e.add('createfirmamola:fresh_output', 'tfc:food/wheat_bread'))`).
 
-### Event
+### Events
+
+`dev.travelboy.createfirmamola.api.ProcessingTimeEvent` is posted when a millstone, crushing wheels, saw, mixer or fan works out how long an item takes, after the config rules. It gives the machine, the fan's kind, the recipe and its id (when known), the inputs and Create's own time; `setTicks` changes the time.
+
+```js
+NativeEvents.onEvent('dev.travelboy.createfirmamola.api.ProcessingTimeEvent', event => {
+  // Maize takes three times as long in the millstone
+  if (event.machine.name() == 'MILLSTONE')
+    event.inputs.forEach(stack => { if (stack.id == 'tfc:food/maize_grain') event.setTicks(event.ticks * 3) })
+})
+```
 
 `dev.travelboy.createfirmamola.api.FoodAgeTransferEvent` is posted on the NeoForge event bus each time an output is about to get its inputs' age. It gives the machine, the recipe and its id (when known), the food inputs (a list you can change) and the output (a copy you can replace). Cancel it and that output starts fresh.
 
@@ -98,7 +147,7 @@ Needed on both the server and the client.
 
 ## How it works
 
-Small mixins on Create's processing code. Each machine hook notes the inputs it is about to use up; Create's `ProcessingRecipe.rollResults`, or the hook itself, then hands each output to TFC's own `FoodCapability.updateFoodFromPrevious` or `updateFoodFromAllPrevious`, the same code TFC's `copy_food` and `copy_oldest_food` recipe modifiers run. Hooks: `MillstoneBlockEntity.process`, `CrushingWheelControllerBlockEntity.applyRecipe`, `SawBlockEntity.applyRecipe`, `RecipeApplier.applyRecipeOn` (fans, press, belt deployer), `BeltDeployerCallbacks.activate`, `BasinRecipe.apply`, `FillingBySpout.fillItem`, `ManualApplicationRecipe.manualApplicationRecipesApplyInWorld`, `RecipeGridHandler.tryToApplyRecipe` and `SequencedAssemblyRecipe.advance`.
+Small mixins on Create's processing code. Each machine hook notes the inputs it is about to use up; Create's `ProcessingRecipe.rollResults`, or the hook itself, then hands each output to TFC's own `FoodCapability.updateFoodFromPrevious` or `updateFoodFromAllPrevious`, the same code TFC's `copy_food` and `copy_oldest_food` recipe modifiers run. Hooks: `MillstoneBlockEntity.process`, `CrushingWheelControllerBlockEntity.applyRecipe`, `SawBlockEntity.applyRecipe`, `RecipeApplier.applyRecipeOn` (fans, press, belt deployer), `BeltDeployerCallbacks.activate`, `BasinRecipe.apply`, `FillingBySpout.fillItem`, `ManualApplicationRecipe.manualApplicationRecipesApplyInWorld`, `RecipeGridHandler.tryToApplyRecipe` and `SequencedAssemblyRecipe.advance`. Processing times: the recipe time read in `MillstoneBlockEntity.tick`, `CrushingWheelControllerBlockEntity.itemInserted`, `SawBlockEntity.start` and `MechanicalMixerBlockEntity.tick`, and the time set in `FanProcessing`.
 
 ## Building
 
@@ -106,7 +155,7 @@ Small mixins on Create's processing code. Each machine hook notes the inputs it 
 ./gradlew build
 ```
 
-The jar is in `build/libs`. `./gradlew runGameTestServer` runs the automated tests: a powered millstone, crushing wheels, saw, fan washing, spout, basin mixing (oldest input wins), mechanical crafters (oldest input wins), a sequenced assembly, a cancelled event and, when KubeJS is in `run-gametest/mods`, the example KubeJS script.
+The jar is in `build/libs`. `./gradlew runGameTestServer` runs the automated tests: a powered millstone, crushing wheels, saw, fan washing, spout, basin mixing (oldest input wins), mechanical crafters (oldest input wins), a sequenced assembly, a cancelled event, the processing time and trait rules (with a real millstone), the time event and, when KubeJS is in `run-gametest/mods`, the example KubeJS script.
 
 ## Branches
 

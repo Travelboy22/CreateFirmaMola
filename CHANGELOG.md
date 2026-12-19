@@ -1,3 +1,60 @@
+# Create: Firma Mola 1.1.0 (NeoForge 1.21.1)
+
+More options for modpack makers. Nothing changes for a pack that doesn't set them.
+
+## New
+
+### Processing time rules
+
+`[processing_time] rules` in `config/createfirmamola-common.toml` sets how long the millstone, crushing wheels, mechanical saw, mixer (machine `basin`) and encased fan take. The press, deployer, spout and mechanical crafter run on a fixed cycle set by their rotation speed, so they have no time to change.
+
+Each rule is `"<machine> <what> <time>"`. Rules are checked top to bottom and the first one that fits is used.
+
+- machine: `millstone`, `crushing_wheels`, `saw`, `basin`, `fan`, or `*`. The fan can be narrowed to one kind: `fan:splashing`, `fan:haunting`, `fan:smoking`, `fan:blasting`.
+- what: an item id, an item tag (`#c:foods/grain`), `recipe:<recipe id>`, `type:<recipe type>`, or `*`. Items are the inputs; the mixer fits when any item in the basin fits.
+- time: ticks (`300` = 15 seconds) or a multiplier of Create's own time (`x2`, `x0.5`).
+
+```toml
+[processing_time]
+rules = [
+  "millstone tfc:food/maize_grain x3",
+  "millstone #c:foods/grain x2",
+  "fan:splashing * 300",
+  "* recipe:terraforma:milling/tfc_food_wheat_flour 400"
+]
+```
+
+A rule that can't be read is skipped with a warning in the log.
+
+### Trait rules
+
+`[traits] rules` gives food that machines make from food extra TFC food traits, or removes traits, after it gets the input's age. Each rule is `"<machine> <what> <trait>"`; every rule that fits is used. A minus in front of the trait removes it.
+
+```toml
+[traits]
+rules = [
+  "fan type:create:smoking tfc:wood_grilled",
+  "basin * -tfc:brined"
+]
+```
+
+### ProcessingTimeEvent
+
+`dev.travelboy.createfirmamola.api.ProcessingTimeEvent` is posted when one of the five machines works out how long an item takes, after the config rules. It gives the machine, the fan's kind, the recipe and its id (when known), the inputs and Create's own time. `setTicks` changes the time. KubeJS:
+
+```js
+NativeEvents.onEvent('dev.travelboy.createfirmamola.api.ProcessingTimeEvent', event => {
+  if (event.machine.name() == 'MILLSTONE')
+    event.inputs.forEach(stack => { if (stack.id == 'tfc:food/maize_grain') event.setTicks(event.ticks * 3) })
+})
+```
+
+## Tested
+
+- Automated tests (11, all passing, with and without KubeJS): every rule kind (item, tag, recipe id, recipe type, machine catch-all, fan kinds, multipliers), skipped bad rules, the event, trait adding and removing, and a real powered millstone running at the time a rule gave it.
+- The example KubeJS script loads both events with 0 errors.
+- The ten food age tests from 1.0.0 still pass. The in-game checks (millstone, crushing wheels, fan washing and mixer keeping the input's age) were done with 1.0.0.
+
 # Create: Firma Mola 1.0.0 (NeoForge 1.21.1)
 
 First release.

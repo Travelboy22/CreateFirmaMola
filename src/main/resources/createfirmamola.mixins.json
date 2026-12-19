@@ -6,15 +6,20 @@
   "mixins": [
     "BasinRecipeMixin",
     "BeltDeployerCallbacksMixin",
+    "CrushingTimeMixin",
     "CrushingWheelControllerBlockEntityMixin",
+    "FanTimeMixin",
     "FillingBySpoutMixin",
     "GroupedItemsAccessor",
     "ManualApplicationRecipeMixin",
     "MillstoneBlockEntityMixin",
+    "MillstoneTimeMixin",
+    "MixerTimeMixin",
     "ProcessingRecipeMixin",
     "RecipeApplierMixin",
     "RecipeGridHandlerMixin",
     "SawBlockEntityMixin",
+    "SawTimeMixin",
     "SequencedAssemblyRecipeMixin"
   ],
   "injectors": {

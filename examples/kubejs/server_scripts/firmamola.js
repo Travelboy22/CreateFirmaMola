@@ -16,3 +16,21 @@ NativeEvents.onEvent('dev.travelboy.createfirmamola.api.FoodAgeTransferEvent', e
   // Every fan output starts fresh (commented out: an example only)
   // if (event.machine.name() == 'FAN') event.setCanceled(true)
 })
+
+// ProcessingTimeEvent fires when a millstone, crushing wheels, saw, mixer (BASIN) or encased fan works out
+// how long an item takes. The config's [processing_time] rules have already been applied.
+// event.machine:      MILLSTONE, CRUSHING_WHEELS, SAW, BASIN or FAN
+// event.variant:      for the fan, its kind ("create:splashing", "create:haunting", ...), otherwise null
+// event.recipeId:     the recipe id, or null (the fan has none yet)
+// event.inputs:       the items being processed (copies; the mixer lists everything in the basin)
+// event.defaultTicks: Create's own time
+// event.ticks:        the time that will be used; change it with event.setTicks(n). 20 ticks = 1 second.
+
+NativeEvents.onEvent('dev.travelboy.createfirmamola.api.ProcessingTimeEvent', event => {
+  // Maize takes three times as long in the millstone
+  if (event.machine.name() == 'MILLSTONE') {
+    event.inputs.forEach(stack => {
+      if (stack.id == 'tfc:food/maize_grain') event.setTicks(event.ticks * 3)
+    })
+  }
+})
